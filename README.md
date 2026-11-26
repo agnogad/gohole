@@ -2,7 +2,9 @@
 
 <br />
 
-# ◎ G O H O L E
+<img src="assets/logo.png" alt="Gohole Logo" width="112" height="112" />
+
+# G O H O L E
 
 **A black hole for the internet — pull video, audio, and images from anywhere.**
 
@@ -12,14 +14,16 @@
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
 
 [Features](#features) •
+[Demo](#demo) •
 [Screenshots](#screenshots) •
 [Extraction Engines](#extraction-engines) •
 [Getting Started](#getting-started) •
 [Android](#android) •
-[Architecture](#architecture) •
 [Contributing](#contributing)
 
 <br />
+
+<img src="assets/demo.gif" alt="Gohole Animated Demo" width="100%" />
 
 </div>
 

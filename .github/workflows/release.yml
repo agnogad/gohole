@@ -26,17 +26,20 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build Linux packages
-        run: bunx mygo build -platform linux/amd64
+        run: |
+          bunx mygo build -platform linux/amd64
+          find build -maxdepth 4 -type f
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
           name: gohole-linux-amd64
+          if-no-files-found: error
           path: |
-            build/*.tar.gz
-            build/*.deb
-            build/*.rpm
-            build/gohole
+            build/**/*.tar.gz
+            build/**/*.deb
+            build/**/*.rpm
+            build/**/gohole
 
   build-macos:
     name: Build macOS (Universal)
@@ -54,14 +57,17 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build macOS DMG
-        run: bunx mygo build -platform darwin/universal -skip-notarize
+        run: |
+          bunx mygo build -platform darwin/universal -skip-notarize
+          find build -maxdepth 4 -type f
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
         with:
           name: gohole-macos-universal
+          if-no-files-found: error
           path: |
-            build/*.dmg
+            build/**/*.dmg
 
   build-windows:
     name: Build Windows (amd64)
@@ -79,14 +85,18 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build Windows installer & binary
-        run: bunx mygo build -platform windows/amd64
+        shell: bash
+        run: |
+          bunx mygo build -platform windows/amd64
+          find build -maxdepth 4 -type f
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
         with:
           name: gohole-windows-amd64
+          if-no-files-found: error
           path: |
-            build/*.exe
+            build/**/*.exe
 
   build-android:
     name: Build Android (APK & AAB)
@@ -109,17 +119,18 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Build Android APK & AAB
-        run: bunx mygo build -platform android
+        run: |
+          bunx mygo build -platform android
+          find build -maxdepth 4 -type f
 
       - name: Upload Android artifacts
         uses: actions/upload-artifact@v4
         with:
           name: gohole-android
+          if-no-files-found: error
           path: |
             build/**/*.apk
             build/**/*.aab
-            build/*.apk
-            build/*.aab
 
   release:
     name: Create GitHub Release
@@ -130,11 +141,14 @@ jobs:
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
-          path: release-assets
+          path: raw-assets
           merge-multiple: true
 
-      - name: List release assets
-        run: ls -lh release-assets
+      - name: Flatten release assets
+        run: |
+          mkdir -p release-assets
+          find raw-assets -type f -exec mv -n -t release-assets/ {} +
+          ls -lh release-assets
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
