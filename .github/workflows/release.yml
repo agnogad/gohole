@@ -84,11 +84,17 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Build Windows installer & binary
+      - name: Build Windows portable binary
         shell: bash
+        env:
+          GOFLAGS: "-buildvcs=false"
         run: |
-          bunx mygo build -platform windows/amd64
+          bunx mygo build -platform windows/amd64 -skip-installer
           find build -maxdepth 4 -type f
+          EXE_PATH=$(find build -name "*.exe" | head -n 1)
+          mkdir -p build/win-zip
+          cp "$EXE_PATH" build/win-zip/Gohole.exe
+          (cd build/win-zip && 7z a ../gohole-1.0.0-windows-amd64.zip Gohole.exe)
 
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v4
@@ -96,7 +102,7 @@ jobs:
           name: gohole-windows-amd64
           if-no-files-found: error
           path: |
-            build/**/*.exe
+            build/*.zip
 
   build-android:
     name: Build Android (APK & AAB)

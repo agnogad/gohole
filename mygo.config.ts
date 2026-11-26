@@ -4,6 +4,13 @@ export default defineConfig({
   name: "Gohole",
   identifier: "com.gohole.app",
   version: "1.0.0",
+  copyright: "Copyright © 2026 Gohole",
+  publisher: "Gohole",
+  license: "MIT",
+  windows: {
+    displayName: "Gohole",
+    installDirName: "Gohole",
+  },
   // `mygo dev` runs devCommand and loads devUrl; `mygo build` runs
   // buildCommand and embeds frontendDist into the app.
   devUrl: "http://localhost:5173",
