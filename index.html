@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Gohole</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Top Title Bar (draggable on desktop) -->
+      <header class="titlebar">
+        <div class="titlebar-brand">
+          <span class="brand-vortex" aria-hidden="true">◎</span>
+          <span class="brand-name">Gohole</span>
+          <span class="brand-version">v1.0.0</span>
+        </div>
+        <div class="window-controls" id="window-controls">
+          <button type="button" class="win-btn" id="btn-min" title="Minimize" aria-label="Minimize">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button type="button" class="win-btn" id="btn-max" title="Maximize" aria-label="Maximize">
+            <svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button type="button" class="win-btn win-close" id="btn-close" title="Close" aria-label="Close">
+            <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- Navigation Rail (Sidebar on Desktop, Bottom Bar on Mobile) -->
+        <aside class="sidebar">
+          <nav class="nav-list" aria-label="Main navigation">
+            <button type="button" class="nav-item active" data-tab="home">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+              <span>Home</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="downloads">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <span>Downloads</span>
+              <span class="nav-badge hidden" id="dl-badge">0</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="about">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>
+              <span>About</span>
+            </button>
+          </nav>
+          <div class="sidebar-footer">
+            <p class="footer-tagline">A black hole<br/>for the internet.</p>
+            <span class="footer-ver">v1.0.0</span>
+          </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-stage">
+          <!-- HOME TAB -->
+          <section id="view-home" class="view active">
+            <div class="blackhole-stage">
+              <canvas id="blackhole-canvas" aria-label="Animated ASCII Black Hole"></canvas>
+            </div>
+
+            <!-- Live Downloading Banner (visible when blackhole is hyper-spinning for an active download) -->
+            <div id="active-spin-banner" class="active-spin-banner hidden">
+              <span class="spin-dot"></span>
+              <span id="active-spin-text">Pulling through event horizon...</span>
+              <button type="button" class="link-btn" id="btn-view-downloads">View Downloads →</button>
+            </div>
+
+            <!-- State 1: Idle Input -->
+            <div id="home-idle" class="home-panel">
+              <h1 class="hero-title">G O H O L E</h1>
+              <p class="hero-sub">The Black Hole for Media</p>
+
+              <form id="url-form" class="url-bar">
+                <span class="url-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </span>
+                <input
+                  id="url-input"
+                  type="text"
+                  placeholder="Paste a link..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button type="button" class="url-paste" id="btn-paste" title="Paste from Clipboard" aria-label="Paste">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                </button>
+                <button type="submit" class="url-submit" id="url-submit" title="Pull into Gohole" aria-label="Analyze URL">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
+              </form>
+
+              <p id="home-error" class="error-banner hidden"></p>
+
+              <div class="platform-strip" aria-label="Supported platforms">
+                <span class="plat-chip" title="YouTube">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="5" width="20" height="14" rx="4"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <span class="plat-chip" title="TikTok">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                </span>
+                <span class="plat-chip" title="Instagram">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                </span>
+                <span class="plat-chip" title="X / Twitter">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 4l16 16M20 4 4 20"/></svg>
+                </span>
+                <span class="plat-chip" title="Reddit / Discord / Web">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                </span>
+                <span class="plat-more">YouTube · TikTok · Instagram · X · Reddit · &amp; more</span>
+              </div>
+            </div>
+
+            <!-- State 2: Swallowing / Analyzing -->
+            <div id="home-analyzing" class="home-panel hidden">
+              <h2 class="status-title">Analyzing Link...</h2>
+              <p class="status-sub" id="analyze-subtitle">Entering the event horizon...</p>
+              <div class="progress-track">
+                <div class="progress-fill" id="analyze-progress" style="width: 12%"></div>
+              </div>
+              <div class="terminal-logs" id="analyze-logs">
+                <div class="log-line">[+] Fetching metadata...</div>
+              </div>
+            </div>
+
+            <!-- State 3: Content Found -->
+            <div id="home-results" class="home-panel results-panel hidden">
+              <div class="results-header">
+                <div class="found-badge">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span>Content Found!</span>
+                </div>
+                <p class="status-sub">Choose what you want to download:</p>
+              </div>
+
+              <div class="media-preview" id="media-preview">
+                <img id="preview-thumb" class="preview-thumb hidden" alt="Thumbnail" />
+                <div class="preview-meta">
+                  <div class="preview-title" id="preview-title">Media Title</div>
+                  <div class="preview-tags" id="preview-tags">YouTube · 3:42</div>
+                </div>
+              </div>
+
+              <div class="formats-box" id="formats-list"></div>
+
+              <div class="results-actions">
+                <button type="button" class="ghost-btn" id="btn-back-home">← Back</button>
+                <div class="results-right-actions">
+                  <button type="button" class="ghost-btn" id="btn-download-all">↓ Download All</button>
+                  <button type="button" class="ghost-btn" id="btn-open-browser">
+                    <span>Open in Browser</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- DOWNLOADS TAB -->
+          <section id="view-downloads" class="view">
+            <div class="section-header">
+              <h2>Downloads</h2>
+              <div class="header-actions">
+                <button type="button" class="icon-btn" id="btn-open-folder" title="Open Download Folder">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                  <span>Open Folder</span>
+                </button>
+                <button type="button" class="icon-btn" id="btn-clear-completed" title="Clear Completed">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="downloads-list" class="downloads-list"></div>
+          </section>
+
+          <!-- SETTINGS TAB -->
+          <section id="view-settings" class="view">
+            <div class="section-header">
+              <h2>Settings</h2>
+            </div>
+            <form id="settings-form" class="settings-card">
+              <div class="field">
+                <label for="set-download-dir">Download Folder</label>
+                <div class="field-row">
+                  <input id="set-download-dir" type="text" />
+                  <button type="button" class="ghost-btn" id="btn-browse-dir">Browse</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Extraction Engine (yt-dlp)</label>
+                <div class="engine-status-row">
+                  <span id="ytdlp-status" class="engine-badge">Checking...</span>
+                  <button type="button" class="ghost-btn" id="btn-install-ytdlp">Install / Update yt-dlp</button>
+                </div>
+                <p class="field-hint">Enables 1000+ social media sites (YouTube, TikTok, Instagram, X, Twitch) on Desktop.</p>
+              </div>
+
+              <div class="field">
+                <label for="set-ytdlp-path">Custom yt-dlp Path (Optional)</label>
+                <input id="set-ytdlp-path" type="text" placeholder="Auto-detected if left empty" />
+              </div>
+
+              <div class="field">
+                <label for="set-cobalt-api">Cobalt API URL (Optional — Mobile / Fallback)</label>
+                <input id="set-cobalt-api" type="text" placeholder="e.g. https://your-cobalt-instance.example" />
+                <p class="field-hint">Used on Android or when yt-dlp is unavailable.</p>
+              </div>
+
+              <div class="field">
+                <label for="set-quality">Default Quality</label>
+                <select id="set-quality">
+                  <option value="best">Best Available</option>
+                  <option value="1080p">1080p</option>
+                  <option value="720p">720p</option>
+                  <option value="audio">Audio Only (MP3)</option>
+                </select>
+              </div>
+
+              <div class="settings-footer">
+                <span id="settings-saved-msg" class="saved-msg"></span>
+                <button type="submit" class="primary-btn">Save Settings</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- ABOUT TAB -->
+          <section id="view-about" class="view">
+            <div class="section-header">
+              <h2>About Gohole</h2>
+            </div>
+            <div class="about-card">
+              <div class="about-logo">◎</div>
+              <h3>G O H O L E</h3>
+              <p class="about-sub">Pull anything. From anywhere. Built with Go &amp; MyGo.</p>
+              <div class="about-grid">
+                <div class="about-item">
+                  <span class="about-k">Version</span>
+                  <span class="about-v">1.0.0</span>
+                </div>
+                <div class="about-item">
+                  <span class="about-k">Platform</span>
+                  <span class="about-v" id="about-platform">Desktop</span>
+                </div>
+                <div class="about-item">
+                  <span class="about-k">Supported</span>
+                  <span class="about-v">YouTube, TikTok, Instagram, X, Reddit, Direct Media &amp; more</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
